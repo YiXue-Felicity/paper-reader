@@ -6,4 +6,6 @@
 
 有各种类型的纸质的选择
 
+针对于影印本的改进还在设计中
+
 PDF 显示使用 Mozilla 的 PDF.js（Apache 2.0，见 vendor/LICENSE）。
