@@ -4,4 +4,6 @@
 
 书、进度和笔记只保存在本机，不会上传。
 
+有各种类型的纸质的选择
+
 PDF 显示使用 Mozilla 的 PDF.js（Apache 2.0，见 vendor/LICENSE）。
