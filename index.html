@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>书架 · 类纸阅读</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png"><link rel="icon" href="icons/192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="类纸阅读"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#f7f3ea">
+<link rel="stylesheet" href="reader.css"></head>
+<body data-paper="dowling">
+<main id="shelf" class="tex">
+  <div class="inner">
+  <p id="install" hidden></p>
+  <header><h1>书架</h1><span class="gap"></span><button id="import" class="solid">导入书籍或论文</button><button id="backup">备份</button><input id="file" type="file" multiple hidden></header>
+  <p id="status" role="status"></p>
+  <ul id="books"></ul>
+  <p id="empty" hidden>书架还是空的。点“导入书籍或论文”，从“文件”中选择 PDF、EPUB 或 TXT。</p>
+  </div>
+</main>
+<main id="book" hidden>
+  <header id="bar">
+    <button id="back">书架</button><button id="tocBtn" aria-expanded="false">目录</button><button id="tabsBtn" aria-expanded="false">书签</button><button id="notesBtn" aria-expanded="false">笔记</button>
+    <span id="running"></span>
+    <button id="eyeBtn" aria-pressed="false">护眼</button><button id="setBtn" aria-expanded="false">纸张与排版</button>
+  </header>
+  <div id="sheet">
+    <button class="turn" id="prev" aria-label="上一页"></button>
+    <div id="leaf" class="leaf tex">
+      <div id="view" class="view"><article id="flow" class="flow"></article></div>
+      <footer class="foot"><span id="folio"></span><span id="pct"></span></footer>
+    </div>
+    <button class="turn" id="next" aria-label="下一页"></button>
+  </div>
+  <div id="pdf" tabindex="-1" hidden></div>
+</main>
+<nav id="toc" class="panel left" hidden><ol></ol></nav>
+<section id="tabs" class="panel left" hidden>
+  <button id="tabHere" class="solid"></button>
+  <p id="noTabs">点书页右上角，就能夹一枚书签。</p><ol></ol>
+</section>
+<section id="notes" class="panel left" hidden>
+  <p id="noNotes">选中文字，就可以划线或写笔记。</p><ol></ol><button id="export">导出为 Markdown</button>
+</section>
+<section id="settings" class="panel right" hidden>
+  <fieldset id="papers"><legend>纸张</legend>
+    <label><input type="radio" name="paper" value="dowling"><span>道林纸</span></label>
+    <label><input type="radio" name="paper" value="cotton"><span>棉纸</span></label>
+    <label><input type="radio" name="paper" value="xuan"><span>宣纸</span></label>
+    <label><input type="radio" name="paper" value="wood"><span>原木</span></label>
+    <label><input type="radio" name="paper" value="white"><span>素白</span></label>
+    <label><input type="radio" name="paper" value="night"><span>夜读</span></label>
+  </fieldset>
+  <label class="row">纸纹<input type="range" name="grain" min="0" max="100" step="5"></label>
+  <label class="row">版面<select name="spread"><option value="auto">自动</option><option value="1">单页</option><option value="2">双页</option></select></label>
+  <fieldset id="motifs"><legend>页角书签</legend>
+    <label><input type="radio" name="motif" value="plum"><span><i style="background-image:url(motif/plum.webp)"></i>梅</span></label>
+    <label><input type="radio" name="motif" value="orchid"><span><i style="background-image:url(motif/orchid.webp)"></i>兰</span></label>
+    <label><input type="radio" name="motif" value="bamboo"><span><i style="background-image:url(motif/bamboo.webp)"></i>竹</span></label>
+    <label><input type="radio" name="motif" value="mum"><span><i style="background-image:url(motif/mum.webp)"></i>菊</span></label>
+    <label><input type="radio" name="motif" value="lotus"><span><i style="background-image:url(motif/lotus.webp)"></i>荷</span></label>
+    <label><input type="radio" name="motif" value="pine"><span><i style="background-image:url(motif/pine.webp)"></i>松</span></label>
+    <label><input type="radio" name="motif" value="ginkgo"><span><i style="background-image:url(motif/ginkgo.webp)"></i>银杏</span></label>
+    <label><input type="radio" name="motif" value="cloud"><span><i style="background-image:url(motif/cloud.webp)"></i>流云</span></label>
+  </fieldset>
+  <label class="row">花纹浓淡<input type="range" name="ink" min="15" max="100" step="5"></label>
+  <label class="row for-pdf">缩放<input type="range" name="zoom" min="60" max="300" step="10"></label>
+  <label class="row for-flow">字体<select name="font"><option value="song">宋体</option><option value="kai">楷体</option><option value="hei">黑体</option></select></label>
+  <label class="row for-flow">字号<input type="range" name="size" min="15" max="32" step="1"></label>
+  <label class="row for-flow">行距<input type="range" name="lead" min="1.4" max="2.4" step="0.1"></label>
+  <label class="row for-flow">段首缩进两字<input type="checkbox" name="indent"></label>
+  <label class="row for-flow">翻页动画<input type="checkbox" name="flip"></label>
+  <hr>
+  <label class="row">护眼模式<input type="checkbox" name="eye"></label>
+  <label class="row for-eye">暖色强度<input type="range" name="warm" min="0" max="100" step="5"></label>
+  <label class="row for-eye">每 20 分钟提醒休息<input type="checkbox" name="rest"></label>
+</section>
+<div id="sel" class="pop" role="toolbar" aria-label="选中文字" hidden><button id="doMark">划线</button><button id="doNote">写笔记</button><button id="doCopy">复制</button></div>
+<div id="note" class="pop" role="dialog" aria-label="笔记" hidden><textarea rows="4" aria-label="笔记内容" placeholder="写下想法"></textarea><div><button id="noteDel">删除划线</button><button id="noteOk">完成</button></div></div>
+<div id="eye" hidden></div>
+<div id="rest" class="pop" role="status" hidden><span></span><button id="restOk">知道了</button></div>
+<script src="prefs.js"></script><script src="db.js"></script><script src="sanitize.js"></script><script src="pdfview.js"></script><script src="importers.js"></script><script src="backup.js"></script><script src="marks.js"></script><script src="reader.js"></script>
+</body></html>
